@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#11100f" />
+    <meta name="description" content="Peone Dispute — dark fantasy social world." />
+    <title>Peone Dispute</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Peone Dispute home">
+          <span class="brand-mark">P</span><span>PEONE DISPUTE</span>
+        </a>
+        <div class="connection">
+          <span class="connection-dot" id="connection-dot"></span>
+          <span id="connection-label">Подключение...</span>
+        </div>
+      </header>
+      <main class="landing">
+        <section class="intro">
+          <p class="eyebrow">A WORLD BETWEEN ASH AND MEMORY</p>
+          <h1>Мир, который<br /><em>помнит тебя.</em></h1>
+          <p class="description">Тёмный мир для встреч, историй и живого общения. Это первая техническая сборка Peone Dispute.</p>
+          <div class="status-line">
+            <span class="status-label">СЕРВЕР</span>
+            <span id="server-status">Проверяем связь...</span>
+          </div>
+        </section>
+        <section class="world-frame" aria-label="Game world preview">
+          <div id="game-view"></div>
+          <div class="frame-caption"><span>THE FIRST FRONTIER</span><span>PRE-ALPHA 0.1.0</span></div>
+        </section>
+      </main>
+      <footer>PEONE DISPUTE <span>·</span> THE WORLD IS STILL TAKING SHAPE</footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
