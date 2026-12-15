@@ -13,7 +13,8 @@ export interface WorldEntity {
   kind: string;
   position: Vector2;
   velocity: Vector2;
-  direction: "north" | "south" | "east" | "west";
+  direction: "north" | "north-north-east" | "north-east" | "east-north-east" | "east" | "east-south-east" | "south-east" | "south-south-east" | "south" | "south-south-west" | "south-west" | "west-south-west" | "west" | "west-north-west" | "north-west" | "north-north-west";
+  ownerId?: string;
   state: number;
   createdAt: number;
 }
