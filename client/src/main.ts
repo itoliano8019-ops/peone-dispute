@@ -95,3 +95,49 @@ socket.on("world:snapshot", (snapshot: { tick: number; maps: Array<{ name: strin
 void checkServer();
 window.setInterval(() => void checkServer(), 10_000);
 void createWorldPreview().catch((error: unknown) => console.error("PixiJS initialization failed:", error));
+
+
+// Pixel Horse-style directional input. The server validates and simulates all movement.
+const pressed = new Set<string>();
+const movementKeys = new Set(["w", "a", "s", "d", "arrowup", "arrowleft", "arrowdown", "arrowright"]);
+
+function sendMovement(): void {
+  const up = pressed.has("w") || pressed.has("arrowup");
+  const down = pressed.has("s") || pressed.has("arrowdown");
+  const left = pressed.has("a") || pressed.has("arrowleft");
+  const right = pressed.has("d") || pressed.has("arrowright");
+  const x = Number(right) - Number(left);
+  const y = Number(down) - Number(up);
+  if (x === 0 && y === 0) {
+    socket.emit("player:move", { direction: 0, gait: "stop" });
+    return;
+  }
+  const directionByVector: Record<string, number> = {
+    "0,-1": 0, "1,-1": 2, "1,0": 4, "1,1": 6,
+    "0,1": 8, "-1,1": 10, "-1,0": 12, "-1,-1": 14,
+  };
+  socket.emit("player:move", {
+    direction: directionByVector[`${x},${y}`],
+    gait: pressed.has("shift") ? "trot" : "walk",
+  });
+}
+
+window.addEventListener("keydown", (event: KeyboardEvent) => {
+  const key = event.key.toLowerCase();
+  if (!movementKeys.has(key) && key !== "shift") return;
+  if (movementKeys.has(key)) event.preventDefault();
+  pressed.add(key);
+  sendMovement();
+});
+
+window.addEventListener("keyup", (event: KeyboardEvent) => {
+  const key = event.key.toLowerCase();
+  if (!movementKeys.has(key) && key !== "shift") return;
+  pressed.delete(key);
+  sendMovement();
+});
+
+window.addEventListener("blur", () => {
+  pressed.clear();
+  sendMovement();
+});
