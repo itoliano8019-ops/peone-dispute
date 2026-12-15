@@ -1,5 +1,6 @@
 import { createGameMap } from "./map.js";
 import type { GameMap, MapId, WorldEntity, WorldSnapshot } from "./types.js";
+import { directionName, movementVelocity, type MovementIntent } from "./movement.js";
 
 const DEFAULT_TICK_RATE = 10;
 const MAX_CATCH_UP_STEPS = 5;
@@ -45,6 +46,26 @@ export class GameWorld {
 
     map.entities.set(created.id, created);
     return created;
+  }
+
+  public setMovement(entityId: number, intent: MovementIntent): boolean {
+    for (const map of this.maps.values()) {
+      const entity = map.entities.get(entityId);
+      if (entity) {
+        entity.velocity = movementVelocity(intent);
+        if (intent.gait !== "stop") entity.direction = directionName(intent.direction);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  public findEntity(entityId: number): WorldEntity | undefined {
+    for (const map of this.maps.values()) {
+      const entity = map.entities.get(entityId);
+      if (entity) return entity;
+    }
+    return undefined;
   }
 
   public removeEntity(mapId: MapId, entityId: number): boolean {
