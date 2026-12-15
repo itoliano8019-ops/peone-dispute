@@ -1,0 +1,15 @@
+Pixel Horse code license
+
+The upstream repository scottoss/pixel.horse includes LICENSE_CODE.txt, which dedicates its code to the public domain.
+
+Upstream:
+https://github.com/scottoss/pixel.horse
+License file:
+https://github.com/scottoss/pixel.horse/blob/main/LICENSE_CODE.txt
+
+This notice applies only to the upstream code covered by LICENSE_CODE.txt.
+It does NOT grant rights to the game's art or music assets.
+
+The upstream LICENSE_ART.txt and LICENSE_MUSIC.txt identify those assets as
+CC BY-NC 4.0 (Attribution-NonCommercial 4.0 International). Those assets are
+not copied into this repository as part of this port.
