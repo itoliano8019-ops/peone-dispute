@@ -31,8 +31,8 @@ export function movementVelocity(intent: MovementIntent): { x: number; y: number
   if (intent.gait === "stop") return { x: 0, y: 0 };
   const vector = directionVector(intent.direction);
   const speed = intent.gait === "trot" ? TROT_SPEED : WALK_SPEED;
-  const length = Math.hypot(vector.x, vector.y);
-  return { x: (vector.x / length) * speed, y: (vector.y / length) * speed };
+  // Pixel Horse applies the direction vector directly; diagonal movement is intentionally preserved.
+  return { x: vector.x * speed, y: vector.y * speed };
 }
 
 export function directionName(direction: number):
