@@ -87,6 +87,10 @@ socket.on("connect", () => setConnection(true, "СВЯЗЬ УСТАНОВЛЕН�
 socket.on("disconnect", () => setConnection(false, "НЕТ СВЯЗИ"));
 socket.on("connect_error", () => setConnection(false, "ОЖИДАНИЕ СЕРВЕРА"));
 socket.on("server:welcome", (payload: { message: string }) => console.info(payload.message));
+socket.on("world:snapshot", (snapshot: { tick: number; maps: Array<{ name: string }> }) => {
+  const mapName = snapshot.maps[0]?.name ?? "unknown map";
+  console.info(`World snapshot #${snapshot.tick}: ${mapName}`);
+});
 
 void checkServer();
 window.setInterval(() => void checkServer(), 10_000);
