@@ -5,6 +5,7 @@ import cors from "@fastify/cors";
 import { MongoClient } from "mongodb";
 import { Server as SocketIOServer } from "socket.io";
 import { GameWorld } from "./game/world.js";
+import type { Gait } from "./game/movement.js";
 
 const host = process.env.HOST ?? "127.0.0.1";
 const port = Number.parseInt(process.env.PORT ?? "3000", 10);
@@ -60,15 +61,39 @@ const io = new SocketIOServer(app.server, {
   cors: { origin: clientOrigin, credentials: true },
 });
 
+const playerEntities = new Map<string, number>();
+
 io.on("connection", (socket) => {
+  const spawn = world.getMap("frontier")!.spawn;
+  const player = world.addEntity("frontier", {
+    kind: "player",
+    position: { x: spawn.x, y: spawn.y },
+    velocity: { x: 0, y: 0 },
+    direction: "south",
+    state: 0,
+    ownerId: socket.id,
+  });
+  playerEntities.set(socket.id, player.id);
   app.log.info({ socketId: socket.id }, "Client connected");
   socket.emit("server:welcome", {
     message: "Welcome to Peone Dispute.",
     serverTime: new Date().toISOString(),
   });
+  socket.emit("player:ready", { entityId: player.id, mapId: "frontier" });
   socket.emit("world:snapshot", world.snapshot());
 
+  socket.on("player:move", (payload: unknown) => {
+    if (!payload || typeof payload !== "object") return;
+    const input = payload as { direction?: unknown; gait?: unknown };
+    if (!Number.isInteger(input.direction) || (input.direction as number) < 0 || (input.direction as number) > 15) return;
+    if (input.gait !== "stop" && input.gait !== "walk" && input.gait !== "trot") return;
+    const gait = input.gait as Gait;
+    world.setMovement(player.id, { direction: input.direction as number, gait });
+  });
+
   socket.on("disconnect", (reason) => {
+    world.removeEntity("frontier", player.id);
+    playerEntities.delete(socket.id);
     app.log.info({ socketId: socket.id, reason }, "Client disconnected");
   });
 });
