@@ -61,8 +61,6 @@ const io = new SocketIOServer(app.server, {
   cors: { origin: clientOrigin, credentials: true },
 });
 
-const playerEntities = new Map<string, number>();
-
 io.on("connection", (socket) => {
   const spawn = world.getMap("frontier")!.spawn;
   const player = world.addEntity("frontier", {
@@ -73,7 +71,6 @@ io.on("connection", (socket) => {
     state: 0,
     ownerId: socket.id,
   });
-  playerEntities.set(socket.id, player.id);
   app.log.info({ socketId: socket.id }, "Client connected");
   socket.emit("server:welcome", {
     message: "Welcome to Peone Dispute.",
@@ -93,7 +90,6 @@ io.on("connection", (socket) => {
 
   socket.on("disconnect", (reason) => {
     world.removeEntity("frontier", player.id);
-    playerEntities.delete(socket.id);
     app.log.info({ socketId: socket.id, reason }, "Client disconnected");
   });
 });
