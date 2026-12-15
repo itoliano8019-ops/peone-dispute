@@ -4,6 +4,7 @@ import Fastify from "fastify";
 import cors from "@fastify/cors";
 import { MongoClient } from "mongodb";
 import { Server as SocketIOServer } from "socket.io";
+import { GameWorld } from "./game/world.js";
 
 const host = process.env.HOST ?? "127.0.0.1";
 const port = Number.parseInt(process.env.PORT ?? "3000", 10);
@@ -28,6 +29,15 @@ let databaseReady = false;
 
 await app.register(cors, { origin: clientOrigin, credentials: true });
 
+const world = new GameWorld();
+world.createMap({
+  id: "frontier",
+  name: "The First Frontier",
+  width: 64,
+  height: 64,
+  tileSize: 32,
+});
+
 app.get("/health", async (_request, reply) => {
   return reply.code(databaseReady ? 200 : 503).send({
     status: databaseReady ? "ok" : "degraded",
@@ -41,7 +51,10 @@ app.get("/api/meta", async () => ({
   name: "Peone Dispute",
   version: "0.1.0",
   realtime: "socket.io",
+  simulation: "authoritative",
 }));
+
+app.get("/api/world", async () => world.snapshot());
 
 const io = new SocketIOServer(app.server, {
   cors: { origin: clientOrigin, credentials: true },
@@ -53,10 +66,23 @@ io.on("connection", (socket) => {
     message: "Welcome to Peone Dispute.",
     serverTime: new Date().toISOString(),
   });
+  socket.emit("world:snapshot", world.snapshot());
+
   socket.on("disconnect", (reason) => {
     app.log.info({ socketId: socket.id, reason }, "Client disconnected");
   });
 });
+
+let previousTickAt = Date.now();
+const worldTimer = setInterval(() => {
+  const now = Date.now();
+  world.update(now - previousTickAt, now, 10);
+  previousTickAt = now;
+
+  if (io.engine.clientsCount > 0) {
+    io.emit("world:snapshot", world.snapshot(now));
+  }
+}, 100);
 
 try {
   await mongo.connect();
@@ -70,6 +96,7 @@ try {
 
 const shutdown = async (signal: string) => {
   app.log.info({ signal }, "Shutting down Peone Dispute");
+  clearInterval(worldTimer);
   io.close();
   await app.close();
   try {
@@ -88,6 +115,7 @@ try {
   app.log.info({ host, port }, "Peone Dispute API is listening");
 } catch (error) {
   app.log.error({ err: error }, "Failed to start HTTP server");
+  clearInterval(worldTimer);
   await mongo.close();
   process.exit(1);
 }
